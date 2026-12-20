@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
+import "./interfaces/IPermit2.sol";
+
 interface IERC20 {
     function transferFrom(address from, address to, uint256 value) external returns (bool);
     function transfer(address to, uint256 value) external returns (bool);
@@ -10,10 +12,11 @@ interface IERC20 {
 /**
  * @title TokenBank
  * @dev 一个安全的代币存取合约（tokenbank-v2 的基础版本）。
- * 用户可以存入指定 ERC20 代币（approve + deposit），之后随时取出。
+ * 用户可以存入指定 ERC20 代币（approve + deposit / transferWithCallback / Permit2 签名），之后随时取出。
  */
 contract TokenBank {
     IERC20 public immutable token;
+    IPermit2 public immutable permit2;
 
     // 记录每个地址已存入的代币数量
     mapping(address => uint256) public balances;
@@ -22,11 +25,15 @@ contract TokenBank {
     uint256 private _locked = 1;
 
     event Deposit(address indexed user, uint256 amount);
+    event Permit2Deposit(address indexed user, uint256 amount);
     event Withdraw(address indexed user, uint256 amount);
 
     error ZeroAmount();
     error InsufficientBalance();
     error InvalidTokenAddress();
+    error InvalidPermit2Address();
+    error InvalidOwnerAddress();
+    error InvalidToken();
     error ReentrantCall();
     error TransferFailed();
 
@@ -40,10 +47,13 @@ contract TokenBank {
     /**
      * @dev 构造函数
      * @param _token 支持的 ERC20 代币地址
+     * @param _permit2 Uniswap Permit2 合约地址
      */
-    constructor(address _token) {
+    constructor(address _token, address _permit2) {
         if (_token == address(0)) revert InvalidTokenAddress();
+        if (_permit2 == address(0)) revert InvalidPermit2Address();
         token = IERC20(_token);
+        permit2 = IPermit2(_permit2);
     }
 
     /**
@@ -59,6 +69,40 @@ contract TokenBank {
         if (!token.transferFrom(msg.sender, address(this), amount)) revert TransferFailed();
 
         emit Deposit(msg.sender, amount);
+    }
+
+    /**
+     * @dev 通过 Permit2 签名授权存入代币。
+     * 用户只需先向 Permit2 做一次 ERC20 approve，然后对 PermitTransferFrom 做 EIP-712 签名，
+     * 任意地址（relayer 或用户自己）都可以带着签名调用本方法完成存款，无需再单独发 approve 交易。
+     *
+     * @param permitTransfer 用户签名的 Permit2 授权数据（permitted.token / amount / nonce / deadline）
+     * @param owner 代币所有者（签名者），存款会记入其账户
+     * @param signature 用户对 PermitTransferFrom 的 EIP-712 签名
+     */
+    function depositWithPermit2(
+        IPermit2.PermitTransferFrom calldata permitTransfer,
+        address owner,
+        bytes calldata signature
+    ) external virtual nonReentrant {
+        if (permitTransfer.permitted.amount == 0) revert ZeroAmount();
+        if (owner == address(0)) revert InvalidOwnerAddress();
+        if (permitTransfer.permitted.token != address(token)) revert InvalidToken();
+
+        IPermit2.SignatureTransferDetails memory transferDetails = IPermit2.SignatureTransferDetails({
+            to: address(this),
+            requestedAmount: permitTransfer.permitted.amount
+        });
+
+        // 先更新状态再调用外部合约（若 Permit2 校验失败，整笔交易回滚）
+        uint256 amount = permitTransfer.permitted.amount;
+        balances[owner] += amount;
+
+        // Permit2 会校验签名（签名中绑定了 spender = 本合约地址）、deadline、nonce，
+        // 然后执行 token.transferFrom(owner, address(this), amount)
+        permit2.permitTransferFrom(permitTransfer, transferDetails, owner, signature);
+
+        emit Permit2Deposit(owner, amount);
     }
 
     /**
