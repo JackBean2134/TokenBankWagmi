@@ -221,6 +221,125 @@
   grid-column: 1 / -1;
 }
 
+/* ---------- Permit2 签名存款卡片 ---------- */
+.card.permit2-card {
+  grid-column: 1 / -1;
+  border-color: rgba(124, 58, 237, 0.35);
+  background:
+    radial-gradient(circle at 0% 0%, rgba(124, 58, 237, 0.12), transparent 45%),
+    rgba(22, 27, 34, 0.92);
+}
+
+.permit2-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.permit2-tag {
+  flex: none;
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #ddd6fe;
+  background: rgba(124, 58, 237, 0.22);
+  border: 1px solid rgba(167, 139, 250, 0.35);
+}
+
+.permit2-body {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.permit2-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 12px;
+  background: #0d1117;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.step > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.step strong {
+  font-size: 14px;
+  color: #e2e8f0;
+}
+
+.step p {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: #64748b;
+  line-height: 1.5;
+}
+
+.step p code {
+  color: #a5b4fc;
+  font-size: 11px;
+}
+
+.step-index {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(124, 58, 237, 0.18);
+  color: #c4b5fd;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.step-done .step-index {
+  background: rgba(16, 185, 129, 0.15);
+  color: #34d399;
+}
+
+.step-disabled {
+  opacity: 0.55;
+}
+
+.permit2-approve {
+  flex: none;
+}
+
+.permit2-form {
+  background: #0d1117;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.permit2-submit {
+  background: linear-gradient(90deg, #7c3aed, #3b82f6);
+}
+
+.hint-text {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #94a3b8;
+}
+
 .card-head {
   display: flex;
   align-items: flex-start;
@@ -473,6 +592,11 @@ tbody tr:hover {
   color: #34d399;
 }
 
+.badge-gray {
+  background: rgba(148, 163, 184, 0.14);
+  color: #94a3b8;
+}
+
 .hash {
   display: inline-flex;
   align-items: center;
@@ -525,6 +649,15 @@ tbody tr:hover {
 @media (max-width: 860px) {
   .cards {
     grid-template-columns: 1fr;
+  }
+  .permit2-body {
+    grid-template-columns: 1fr;
+  }
+  .permit2-head {
+    flex-direction: column;
+  }
+  .step {
+    flex-wrap: wrap;
   }
   .hero {
     flex-direction: column;
