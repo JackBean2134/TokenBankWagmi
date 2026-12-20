@@ -9,7 +9,7 @@
  *
  * 环境变量（均有默认值，可直接跑）：
  *   RPC_URL       默认 http://127.0.0.1:8545
- *   TOKEN_ADDRESS 默认 0x5FbDB2315678afecb367f032d93F642f64180aa3 (CalledToken)
+ *   TOKEN_ADDRESS 默认 0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512 (CalledToken)
  *   PORT          默认 9000
  *   POLL_INTERVAL 轮询间隔(ms)，默认 2000
  *   START_BLOCK   起始区块，默认 0
@@ -24,7 +24,7 @@ const http = require("http");
 // ---------------- 配置 ----------------
 const RPC_URL = process.env.RPC_URL || "http://127.0.0.1:8545";
 const TOKEN_ADDRESS = (
-  process.env.TOKEN_ADDRESS || "0x5FbDB2315678afecb367f032d93F642f64180aa3"
+  process.env.TOKEN_ADDRESS || "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512"
 ).toLowerCase();
 const PORT = Number(process.env.PORT || 9000);
 const POLL_INTERVAL = Number(process.env.POLL_INTERVAL || 2000);

@@ -2,7 +2,7 @@
   "name": "tokenbank-wagmi",
   "version": "1.0.0",
   "private": true,
-  "description": "TokenBank (tokenbank-v2 模式) + CalledToken + wagmi 前端 + Node indexer 的全栈 Demo",
+  "description": "TokenBank (tokenbank-v2 + Permit2 签名存款) + CalledToken + wagmi 前端 + Node indexer 的全栈 Demo",
   "scripts": {
     "anvil": "anvil",
     "deploy:permit2": "cd contract && forge script script/DeployPermit2.s.sol:DeployPermit2 --rpc-url http://127.0.0.1:8545 --broadcast",
