@@ -31,25 +31,34 @@ contract Deploy is Script {
 
     function run() external {
         uint256 deployerPrivateKey = vm.envOr("PRIVATE_KEY", DEFAULT_ANVIL_KEY);
+        // 可选：已通过 DeployPermit2.s.sol 单独部署过 Permit2 时，用 PERMIT2_ADDRESS 复用
+        address existingPermit2 = vm.envOr("PERMIT2_ADDRESS", address(0));
 
         vm.startBroadcast(deployerPrivateKey);
 
         // 1. 先部署 Permit2（本地链没有 Uniswap 官方部署）
-        Permit2 permit2 = new Permit2();
-        console2.log("Permit2 deployed at:", address(permit2));
+        address permit2Addr;
+        if (existingPermit2 == address(0)) {
+            Permit2 permit2 = new Permit2();
+            permit2Addr = address(permit2);
+            console2.log("Permit2 deployed at:", permit2Addr);
+        } else {
+            permit2Addr = existingPermit2;
+            console2.log("Reusing Permit2 at:", permit2Addr);
+        }
 
         // 2. 初始供应量 1,000,000 CTK（18 位精度）
         CalledToken token = new CalledToken("CalledToken", "CTK", 1_000_000);
         console2.log("CalledToken deployed at:", address(token));
 
         // 3. TokenBankV2 绑定 token 与 Permit2
-        TokenBankV2 bank = new TokenBankV2(address(token), address(permit2));
+        TokenBankV2 bank = new TokenBankV2(address(token), permit2Addr);
         console2.log("TokenBankV2 deployed at:", address(bank));
 
         vm.stopBroadcast();
 
         console2.log("\n=== Deployment Summary ===");
-        console2.log("Permit2     :", address(permit2));
+        console2.log("Permit2     :", permit2Addr);
         console2.log("CalledToken :", address(token));
         console2.log("TokenBankV2 :", address(bank));
         console2.log("Deployer    :", vm.addr(deployerPrivateKey));
