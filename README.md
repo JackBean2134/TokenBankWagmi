@@ -204,6 +204,9 @@ function depositWithPermit2(
 ## 网页转账成功展示
 
 <img width="930" height="764" alt="withdraw" src="https://github.com/user-attachments/assets/6d121913-06f0-4024-9652-04d4a325bfbc" />
+## 加入Permit2前端页面展示
+<img width="928" height="1227" alt="image" src="https://github.com/user-attachments/assets/fd433eec-ed5e-4912-badb-e1280d5d67b6" />
+
 
 ## 合约测试
 
